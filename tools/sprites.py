@@ -514,6 +514,88 @@ S['gift'] = [
  _, _, _, _,
 ]
 
+S['pair'] = [
+ _, _,
+ "...kkk....kkk...",
+ "..ktttk..ktttk..",
+ "..ktttk..ktttk..",
+ "..ktttk..ktttk..",
+ "...kkk....kkk...",
+ "..kdddk..kRRRk..",
+ ".kdddddkkRRRRRk.",
+ ".kdddddkkRRRRRk.",
+ ".kdddddkkRRRRRk.",
+ ".kkkkkkkkkkkkkk.",
+ _, _, _, _,
+]
+S['ring'] = [
+ _,
+ ".......kk.......",
+ "......kCck......",
+ ".....kCCcck.....",
+ "......kcck......",
+ ".....kkYYkk.....",
+ "....kYYkkYyk....",
+ "...kYhk..kyyk...",
+ "..kYhk....kyyk..",
+ "..kYk......kyk..",
+ "..kYk......kok..",
+ "..kyyk....kyok..",
+ "...kyyk..kyok...",
+ "....kkyyyyokk...",
+ "......kkkk......",
+ _,
+]
+S['rose'] = [
+ _,
+ "......kkkk......",
+ ".....kRPRRk.....",
+ "....kRPRRrRk....",
+ "....kRRrRRrk....",
+ "....krRRRrrk....",
+ ".....krrrrk.....",
+ "......kkek......",
+ ".......kek......",
+ "..kkk..kek......",
+ ".kEEek.kek......",
+ "..kkeekkek......",
+ "....kkkek.......",
+ ".......kek......",
+ "........k.......",
+ _,
+]
+S['speech'] = [
+ _,
+ "..kkkkkkkkkkkk..",
+ ".kWWWWWWWWWWWWk.",
+ ".kWWWWWWWWWWWLk.",
+ ".kWWGGWGGWGGWLk.",
+ ".kWWGGWGGWGGWLk.",
+ ".kWWWWWWWWWWWLk.",
+ ".kLLLLLLLLLLLLk.",
+ "..kkkLLkkkkkkk..",
+ "....kLk.........",
+ "....kk..........",
+ _, _, _, _, _,
+]
+S['candle'] = [
+ _,
+ ".......kk.......",
+ "......kFfk......",
+ "......kfYk......",
+ ".......kk.......",
+ ".....kkkkkk.....",
+ ".....kWWWLk.....",
+ ".....kWWWLk.....",
+ ".....kWWWLk.....",
+ ".....kWWWLk.....",
+ ".....kWWWLk.....",
+ "...kkkkkkkkkk...",
+ "...kqqqqqqqqk...",
+ "....kkkkkkkk....",
+ _, _,
+]
+
 def check():
     bad = []
     for n, rows in S.items():

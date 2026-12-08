@@ -8,7 +8,7 @@
    ========================================================= */
 
 const KEY = 'osrslife.v1';
-const SCHEMA = 2;
+const SCHEMA = 3;
 const MAX_LEVEL = 99;
 
 const INTENSITY = {
@@ -31,6 +31,25 @@ const XP_TABLE = (() => {
 const levelFor = (xp) => { let l = 1; while (l < MAX_LEVEL && xp >= XP_TABLE[l + 1]) l++; return l; };
 
 /* ---------------- Default setup ---------------- */
+// Fellowship (added in schema 3). Kept separate so older saves can be topped up with it.
+// Floors are deliberately low: with a newborn, ten honest minutes counts.
+const FELLOWSHIP = {
+  skills: [{ id: 'fellowship', name: 'Fellowship', icon: 'pair' }],
+  actions: [
+    { id: 'wife_time', skill: 'fellowship', name: 'Phone-down time with wife', icon: 'ring', base: 0, per: 80, unit: 'min', presets: [10, 20, 30, 60], intensity: false, maxPerDay: 3, maxUnits: 180 },
+    { id: 'wife_kind', skill: 'fellowship', name: 'Did something kind for her', icon: 'rose', base: 700, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 2, maxUnits: 0 },
+    { id: 'date_night', skill: 'fellowship', name: 'Date night (home counts)', icon: 'candle', base: 4000, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 1, maxUnits: 0 },
+    { id: 'friend_reach', skill: 'fellowship', name: 'Text or call a friend', icon: 'speech', base: 0, per: 1200, unit: 'friends', presets: [1, 2, 3], intensity: false, maxPerDay: 0, maxUnits: 10 },
+    { id: 'friend_see', skill: 'fellowship', name: 'Saw a friend in person', icon: 'pair', base: 3000, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 2, maxUnits: 0 },
+  ],
+  diaries: [
+    { id: 'd_friends', name: 'Connect with 2 friends', skill: 'fellowship', actions: ['friend_reach', 'friend_see'], target: 2, countBy: 'logs', period: 'week', xp: 5000, gp: 1000 },
+    { id: 'd_date', name: 'One date night', skill: 'fellowship', actions: ['date_night'], target: 1, countBy: 'logs', period: 'month', xp: 8000, gp: 2000 },
+  ],
+  streaks: [
+    { id: 's_wife', name: 'Show up for her every day', actions: ['wife_time', 'wife_kind', 'date_night'] },
+  ],
+};
 function defaultData() {
   return {
     schema: SCHEMA,
@@ -41,6 +60,7 @@ function defaultData() {
       { id: 'health', name: 'Health', icon: 'heart' },
       { id: 'lore', name: 'Lore', icon: 'scroll' },
       { id: 'merchanting', name: 'Merchanting', icon: 'bag' },
+      ...FELLOWSHIP.skills,
     ],
     actions: [
       { id: 'workout', skill: 'strength', name: 'Workout', icon: 'dumbbell', base: 0, per: 120, unit: 'min', presets: [30, 45, 60, 90], intensity: true, maxPerDay: 3, maxUnits: 240 },
@@ -54,14 +74,17 @@ function defaultData() {
       { id: 'prospect', skill: 'merchanting', name: 'Reach out to prospects', icon: 'letter', base: 0, per: 2500, unit: 'prospects', presets: [1, 2, 3, 5], intensity: false, maxPerDay: 0, maxUnits: 20 },
       { id: 'website', skill: 'merchanting', name: 'Work on website', icon: 'monitor', base: 0, per: 80, unit: 'min', presets: [15, 30, 60, 120], intensity: false, maxPerDay: 0, maxUnits: 600 },
       { id: 'marketing', skill: 'merchanting', name: 'Marketing work', icon: 'horn', base: 0, per: 80, unit: 'min', presets: [15, 30, 60, 120], intensity: false, maxPerDay: 0, maxUnits: 600 },
+      ...FELLOWSHIP.actions,
     ],
     diaries: [
       { id: 'd_workout', name: 'Work out 5 days', skill: 'strength', actions: ['workout'], target: 5, countBy: 'days', period: 'week', xp: 8000, gp: 1000 },
       { id: 'd_icebath', name: 'Ice bath 6 days', skill: 'tempering', actions: ['icebath'], target: 6, countBy: 'days', period: 'week', xp: 8000, gp: 1000 },
       { id: 'd_prospect', name: 'Reach out to 3 prospects', skill: 'merchanting', actions: ['prospect'], target: 3, countBy: 'units', period: 'week', xp: 6000, gp: 1500 },
+      ...FELLOWSHIP.diaries,
     ],
     streaks: [
       { id: 's_move', name: 'Move every day', actions: ['workout', 'walk'] },
+      ...FELLOWSHIP.streaks,
     ],
     quests: [
       { id: 'q_whiten', name: 'Pearly Whites', icon: 'sparkle_tooth', desc: 'Finish a full teeth whitening course. Edit the steps to match your product.', skill: 'health', xp: 15000, gp: 3000,
@@ -94,6 +117,12 @@ function migrate(d) {
       if (SPRITES[it.icon]) continue;
       const match = def[k].find((x) => x.id === it.id);
       it.icon = match ? match.icon : 'star';
+    }
+  }
+  // Schema 3: add Fellowship to existing saves (once, so deleting it in-app sticks).
+  if ((d.schema || 0) < 3) {
+    for (const k of Object.keys(FELLOWSHIP)) {
+      for (const it of FELLOWSHIP[k]) if (!d[k].some((x) => x.id === it.id)) d[k].push(structuredClone(it));
     }
   }
   d.schema = SCHEMA;

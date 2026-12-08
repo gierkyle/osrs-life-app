@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>OSRS Life</title>
+<meta name="theme-color" content="#1e1a13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="OSRS Life">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="hdr"></header>
+  <main id="view"></main>
+  <nav id="nav">
+    <button data-tab="log"><span data-icon="quill"></span>Log</button>
+    <button data-tab="skills"><span data-icon="stats"></span>Skills</button>
+    <button data-tab="quests"><span data-icon="map"></span>Quests</button>
+    <button data-tab="shop"><span data-icon="coins"></span>Shop</button>
+    <button data-tab="more"><span data-icon="gear"></span>More</button>
+  </nav>
+  <div id="drops"></div>
+  <div id="sheet-wrap" hidden><div id="sheet" class="panel"></div></div>
+  <div id="modal" hidden></div>
+  <div id="editor" hidden></div>
+  <div id="toast" hidden></div>
+  <input type="file" id="restore-file" accept="application/json,.json" hidden>
+  <script src="sprites.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

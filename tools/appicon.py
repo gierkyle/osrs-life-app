@@ -11,11 +11,12 @@ BEVEL_LO = (40, 34, 24)
 BG = (74, 65, 50)
 INK = (18, 12, 4)
 
-# (left x, top y, highlight, fill, shade) on the 32-grid. Bars sit on the base line at y=25.
+# 3D bars: (left x, top y, top face, front face, side face) on the 32-grid.
+# Front face is 4 wide, a 2-wide side face recedes up and to the right, ground at y=24.
 BARS = [
-    (6, 17, (255, 122, 102), (232, 49, 42), (156, 20, 16)),   # red, short
-    (13, 12, (255, 249, 176), (255, 226, 58), (214, 161, 10)),  # yellow, middle
-    (20, 6, (168, 240, 144), (90, 208, 74), (35, 134, 28)),    # green, tall
+    (6, 12, (255, 130, 110), (226, 44, 38), (140, 18, 14)),     # red, middle
+    (13, 7, (170, 240, 150), (74, 192, 60), (30, 116, 24)),     # green, tall
+    (20, 17, (140, 190, 255), (48, 104, 216), (20, 50, 130)),   # blue, short
 ]
 
 
@@ -27,14 +28,23 @@ def grid():
                 g[y][x] = DARK
             elif min(x, y, 31 - x, 31 - y) < 4:
                 g[y][x] = BEVEL_HI if (x < 4 or y < 4) and x + y < 31 else BEVEL_LO
-    for x0, top, hi, mid, lo in BARS:
-        for y in range(top, 26):
-            for x in range(x0, x0 + 7):
-                edge = x in (x0, x0 + 6) or y == top
-                g[y][x] = INK if edge else hi if x == x0 + 1 else lo if x == x0 + 5 else mid
-    for x in range(5, 28):
-        g[25][x] = INK
-        g[26][x] = INK
+    bar = set()
+    for x0, t, top, front, side in BARS:
+        cells = {}
+        for x in range(x0 + 2, x0 + 6): cells[(x, t)] = top
+        for x in range(x0 + 1, x0 + 5): cells[(x, t + 1)] = top
+        cells[(x0 + 5, t + 1)] = side
+        for y in range(t + 2, 25):
+            for x in range(x0, x0 + 4): cells[(x, y)] = front
+            cells[(x0 + 4, y)] = side
+            if y < 24: cells[(x0 + 5, y)] = side
+        for (x, y), c in cells.items():
+            g[y][x] = c; bar.add((x, y))
+    for (x, y) in list(bar):
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                n = (x + dx, y + dy)
+                if n not in bar and g[n[1]][n[0]] == BG: g[n[1]][n[0]] = INK
     return g
 
 

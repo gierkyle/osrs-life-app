@@ -8,7 +8,7 @@
    ========================================================= */
 
 const KEY = 'osrslife.v1';
-const SCHEMA = 6;
+const SCHEMA = 7;
 const MAX_LEVEL = 99;
 
 const INTENSITY = {
@@ -59,7 +59,7 @@ const V4 = {
     { id: 'stretch', skill: 'strength', name: 'Stretch', icon: 'mat', base: 0, per: 50, unit: 'min', presets: [5, 10, 15, 20], intensity: false, maxPerDay: 3, maxUnits: 30 },
     { id: 'screen', skill: 'tempering', name: 'Screen time under 2 hours', icon: 'phone', base: 1200, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 1, maxUnits: 0 },
     { id: 'greens', skill: 'health', name: 'Greens powder', icon: 'greens', base: 500, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 1, maxUnits: 0 },
-    { id: 'protein', skill: 'health', name: 'Hit 200g protein', icon: 'drumstick', base: 1200, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 1, maxUnits: 0 },
+    { id: 'protein', skill: 'health', name: 'Protein', icon: 'drumstick', base: 0, per: 2, unit: 'g', presets: [20, 30, 40, 50], intensity: false, maxPerDay: 0, maxUnits: 300 },
     { id: 'no_dessert', skill: 'health', name: 'Dessert-free day', icon: 'cake', base: 1000, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 1, maxUnits: 0 },
     { id: 'meal_prep', skill: 'health', name: 'Meal prep for the week', icon: 'mealbox', base: 2500, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 1, maxUnits: 0 },
     { id: 'pray', skill: 'prayer', name: 'Pray', icon: 'hands', base: 800, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 1, maxUnits: 0 },
@@ -95,6 +95,13 @@ const V6 = {
   ],
   // [action id, field, old default, new value]. Only changed if still at the old default, so in-app edits stick.
   retune: [['brush_am', 'base', 600, 300], ['brush_pm', 'base', 600, 300], ['floss', 'base', 800, 300], ['greens', 'base', 600, 500], ['read', 'per', 200, 250]],
+};
+// Schema 7: protein becomes a gram logger with a daily chest.
+const PROTEIN_V7 = { name: 'Protein', base: 0, per: 2, unit: 'g', presets: [20, 30, 40, 50], maxPerDay: 0, maxUnits: 300 };
+const V7 = {
+  diaries: [
+    { id: 'd_protein', name: 'Hit 200g protein', skill: 'health', actions: ['protein'], target: 200, countBy: 'units', period: 'day', xp: 800, gp: 50 },
+  ],
 };
 function defaultData() {
   return {
@@ -133,6 +140,7 @@ function defaultData() {
       ...V4.diaries,
       ...V5.diaries,
       ...V6.diaries,
+      ...V7.diaries,
     ],
     streaks: [
       { id: 's_move', name: 'Move every day', actions: ['workout', 'bjj', 'desk', 'walk'] },
@@ -205,6 +213,14 @@ function migrate(d) {
       if (a && Number(a[f]) === was) a[f] = now;
     }
   }
+  // Schema 7: turn the one-tap protein habit into a gram logger (only if not edited in-app) and add the daily chest.
+  if ((d.schema || 0) < 7) {
+    const pr = d.actions.find((x) => x.id === 'protein');
+    if (pr && Number(pr.base) === 1200 && Number(pr.per) === 0) Object.assign(pr, structuredClone(PROTEIN_V7));
+    if (pr && Number(pr.per) > 0) {
+      for (const it of V7.diaries) if (!d.diaries.some((x) => x.id === it.id)) d.diaries.push(structuredClone(it));
+    }
+  }
   d.schema = SCHEMA;
   return d;
 }
@@ -232,6 +248,7 @@ const parseDay = (k) => { const [y, m, d] = k.split('-').map(Number); return new
 const addDays = (k, n) => { const d = parseDay(k); d.setDate(d.getDate() + n); return keyOf(d); };
 const today = () => dayKey(Date.now());
 function periodKey(k, period) {
+  if (period === 'day') return k;
   if (period === 'month') return k.slice(0, 7);
   const dow = (parseDay(k).getDay() + 6) % 7; // Monday = 0
   return addDays(k, -dow);
@@ -506,7 +523,11 @@ function actionRow(a) {
   if (a.per > 0) sub = `${a.base > 0 ? `${fmt(a.base)} + ` : ''}${fmt(a.per)} xp per ${esc((a.unit || 'unit').replace(/s$/, ''))}`;
   else sub = `+${fmt(a.base)} xp`;
   if (n > 0 && !done) sub += ` · ${n} today`;
-  const right = done ? ic('check') : (st.n >= 2 ? `${ic('fire')}${st.n}` : '');
+  // Daily amount goal (like protein): show today's running total instead.
+  const goal = D.diaries.find((dy) => dy.period === 'day' && dy.countBy === 'units' && dy.actions.includes(a.id));
+  const gp = goal && diaryProgress(goal);
+  if (goal) sub = `${fmt(gp.v)} / ${fmt(goal.target)}${esc(a.unit || '')} today · ${fmt(a.per)} xp per ${esc((a.unit || 'unit').replace(/s$/, ''))}`;
+  const right = done || gp?.claimed ? ic('check') : (st.n >= 2 ? `${ic('fire')}${st.n}` : '');
   return `<button class="act ${done ? 'done' : ''}" data-a="act" data-id="${esc(a.id)}">
     ${ic(a.icon)}<span class="nm">${esc(a.name)}<small>${sub}</small></span><span class="rt">${right}</span></button>`;
 }
@@ -547,7 +568,7 @@ function viewLog() {
       h += `<div class="diary"><div class="row"><span class="yellow">${esc(dy.name)}</span>
         <span class="${p.claimed ? 'green' : 'white'}">${p.claimed ? ic('chest') + ic('check') : `${fmt(p.v)}/${fmt(dy.target)}`}</span></div>
         <div class="bar ${p.claimed ? '' : 'gold'}"><i style="width:${pct}%"></i></div>
-        ${dy.period === 'month' ? '<div class="muted">This month</div>' : ''}</div>`;
+        ${dy.period === 'month' ? '<div class="muted">This month</div>' : dy.period === 'day' ? '<div class="muted">Today</div>' : ''}</div>`;
     }
     h += `</section>`;
   }
@@ -705,7 +726,7 @@ const SCHEMAS = {
   diaries: { title: 'Diary', fields: [
     ['name', 'text', 'Name'], ['skill', 'skill', 'Skill that gets the chest XP'], ['actions', 'actions', 'Counts these activities'],
     ['target', 'num', 'Target'], ['countBy', 'select', 'Count', [['days', 'Days with a log'], ['units', 'Total amount (minutes, pages, etc.)'], ['logs', 'Number of logs']]],
-    ['period', 'select', 'Resets every', [['week', 'Week (Monday)'], ['month', 'Month']]], ['xp', 'num', 'Chest XP'], ['gp', 'num', 'Chest GP']],
+    ['period', 'select', 'Resets every', [['day', 'Day'], ['week', 'Week (Monday)'], ['month', 'Month']]], ['xp', 'num', 'Chest XP'], ['gp', 'num', 'Chest GP']],
     blank: () => ({ name: '', skill: D.skills[0]?.id, actions: [], target: 3, countBy: 'days', period: 'week', xp: 5000, gp: 1000 }) },
   streaks: { title: 'Streak', fields: [['name', 'text', 'Name'], ['actions', 'actions', 'Any of these keeps it alive']],
     blank: () => ({ name: '', actions: [] }) },

@@ -424,10 +424,8 @@ textarea { min-height: 120px; resize: vertical; }
 .stat-line span.wk-prev { width: 64px; text-align: right; color: var(--muted); }
 .stat-line .dim { color: var(--muted); }
 
-/* ---------- Avatar (top of Log tab) ---------- */
-.avatar-panel {
-  display: flex;
-  justify-content: center;
-  padding: 8px 12px 4px;
-}
-.avatar { height: 200px; width: auto; display: block; }
+/* ---------- Avatar (left of the skill grid) ---------- */
+.skills-row { display: flex; align-items: center; gap: 8px; }
+.skills-row .avatar { width: 30%; height: auto; flex-shrink: 0; align-self: center; }
+.skills-row .grid { flex: 1; min-width: 0; grid-template-columns: repeat(2, 1fr); }
+.skills-row .tile.total { grid-column: span 2; }

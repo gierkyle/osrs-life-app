@@ -478,7 +478,7 @@ function actionRow(a) {
 }
 
 function viewLog() {
-  let h = `<section class="panel avatar-panel"><img class="avatar" src="icons/avatar.svg" alt="Your character"></section>`;
+  let h = '';
   if (D.diaries.length || D.streaks.length) {
     h += `<section class="panel"><h2>This week</h2>`;
     for (const dy of D.diaries) {
@@ -542,12 +542,12 @@ function viewWeek() {
 }
 
 function viewSkills() {
-  let h = viewWeek() + `<section class="panel"><h2>Skills</h2><div class="grid">`;
+  let h = viewWeek() + `<section class="panel"><h2>Skills</h2><div class="skills-row"><img class="avatar" src="icons/avatar.svg" alt="Your character"><div class="grid">`;
   for (const s of D.skills) {
     const lv = levelFor(skillXp(s.id));
     h += `<button class="tile ${selSkill === s.id ? 'sel' : ''}" data-a="skill" data-id="${esc(s.id)}">${ic(s.icon)}<span class="lv">${lv}<i>/</i>${lv}</span></button>`;
   }
-  h += `<div class="tile total">Total level: <span class="white">${totalLevel()}</span></div></div></section>`;
+  h += `<div class="tile total">Total level: <span class="white">${totalLevel()}</span></div></div></div></section>`;
   const s = skillById(selSkill);
   if (s) {
     const xp = skillXp(s.id), lv = levelFor(xp);

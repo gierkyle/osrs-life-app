@@ -423,3 +423,11 @@ textarea { min-height: 120px; resize: vertical; }
 .stat-line .spr { width: 22px; height: 22px; flex: none; }
 .stat-line span.wk-prev { width: 64px; text-align: right; color: var(--muted); }
 .stat-line .dim { color: var(--muted); }
+
+/* ---------- Avatar (top of Log tab) ---------- */
+.avatar-panel {
+  display: flex;
+  justify-content: center;
+  padding: 8px 12px 4px;
+}
+.avatar { height: 200px; width: auto; display: block; }

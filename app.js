@@ -478,7 +478,7 @@ function actionRow(a) {
 }
 
 function viewLog() {
-  let h = '';
+  let h = `<section class="panel avatar-panel"><img class="avatar" src="icons/avatar.svg" alt="Your character"></section>`;
   if (D.diaries.length || D.streaks.length) {
     h += `<section class="panel"><h2>This week</h2>`;
     for (const dy of D.diaries) {

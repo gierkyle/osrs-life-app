@@ -479,16 +479,8 @@ function actionRow(a) {
 
 function viewLog() {
   let h = '';
-  if (D.diaries.length || D.streaks.length) {
-    h += `<section class="panel"><h2>This week</h2>`;
-    for (const dy of D.diaries) {
-      const p = diaryProgress(dy);
-      const pct = Math.min(100, (p.v / (dy.target || 1)) * 100);
-      h += `<div class="diary"><div class="row"><span class="yellow">${esc(dy.name)}</span>
-        <span class="${p.claimed ? 'green' : 'white'}">${p.claimed ? ic('chest') + ic('check') : `${fmt(p.v)}/${fmt(dy.target)}`}</span></div>
-        <div class="bar ${p.claimed ? '' : 'gold'}"><i style="width:${pct}%"></i></div>
-        ${dy.period === 'month' ? '<div class="muted">This month</div>' : ''}</div>`;
-    }
+  if (D.streaks.length) {
+    h += `<section class="panel"><h2>Streaks</h2>`;
     for (const s of D.streaks) {
       const st = streak(s.actions);
       h += `<div class="row"><span class="yellow">${esc(s.name)}</span><span class="${st.todayDone ? 'green' : 'white'}">${ic('fire')} ${plural(st.n, 'day')}${st.n && !st.todayDone ? ' (keep it alive today)' : ''}</span></div>`;
@@ -513,6 +505,18 @@ function viewLog() {
       ${e.type === 'log' || e.type === 'buy' ? `<button class="x" data-a="undo" data-id="${esc(e.id)}" aria-label="Undo">✕</button>` : ''}</div>`;
   }
   h += `</section>`;
+  if (D.diaries.length) {
+    h += `<section class="panel"><h2>This week</h2>`;
+    for (const dy of D.diaries) {
+      const p = diaryProgress(dy);
+      const pct = Math.min(100, (p.v / (dy.target || 1)) * 100);
+      h += `<div class="diary"><div class="row"><span class="yellow">${esc(dy.name)}</span>
+        <span class="${p.claimed ? 'green' : 'white'}">${p.claimed ? ic('chest') + ic('check') : `${fmt(p.v)}/${fmt(dy.target)}`}</span></div>
+        <div class="bar ${p.claimed ? '' : 'gold'}"><i style="width:${pct}%"></i></div>
+        ${dy.period === 'month' ? '<div class="muted">This month</div>' : ''}</div>`;
+    }
+    h += `</section>`;
+  }
   return h;
 }
 

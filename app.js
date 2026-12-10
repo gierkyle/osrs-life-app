@@ -8,7 +8,7 @@
    ========================================================= */
 
 const KEY = 'osrslife.v1';
-const SCHEMA = 3;
+const SCHEMA = 4;
 const MAX_LEVEL = 99;
 
 const INTENSITY = {
@@ -50,17 +50,47 @@ const FELLOWSHIP = {
     { id: 's_wife', name: 'Show up for her every day', actions: ['wife_time', 'wife_kind', 'date_night'] },
   ],
 };
+// Schema 4: Prayer skill, Health nutrition habits, Discipline screen time, BJJ, desk workouts, stretching.
+const V4 = {
+  skills: [{ id: 'prayer', name: 'Prayer', icon: 'cross' }],
+  actions: [
+    { id: 'bjj', skill: 'strength', name: 'BJJ class', icon: 'belt', base: 0, per: 120, unit: 'min', presets: [60, 90, 120], intensity: true, maxPerDay: 2, maxUnits: 240 },
+    { id: 'desk', skill: 'strength', name: 'Desk workout', icon: 'kettlebell', base: 0, per: 100, unit: 'min', presets: [10, 15, 20], intensity: false, maxPerDay: 2, maxUnits: 40 },
+    { id: 'stretch', skill: 'strength', name: 'Stretch', icon: 'mat', base: 0, per: 50, unit: 'min', presets: [5, 10, 15, 20], intensity: false, maxPerDay: 3, maxUnits: 30 },
+    { id: 'screen', skill: 'tempering', name: 'Screen time under 2 hours', icon: 'phone', base: 1200, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 1, maxUnits: 0 },
+    { id: 'greens', skill: 'health', name: 'Greens powder', icon: 'greens', base: 600, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 1, maxUnits: 0 },
+    { id: 'protein', skill: 'health', name: 'Hit 200g protein', icon: 'drumstick', base: 1200, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 1, maxUnits: 0 },
+    { id: 'no_dessert', skill: 'health', name: 'Dessert-free day', icon: 'cake', base: 1000, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 1, maxUnits: 0 },
+    { id: 'meal_prep', skill: 'health', name: 'Meal prep for the week', icon: 'mealbox', base: 2500, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 1, maxUnits: 0 },
+    { id: 'pray', skill: 'prayer', name: 'Pray', icon: 'hands', base: 800, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 1, maxUnits: 0 },
+    { id: 'gratitude', skill: 'prayer', name: "Named 3 things I'm grateful for", icon: 'sun', base: 600, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 1, maxUnits: 0 },
+    { id: 'bible', skill: 'prayer', name: 'Bible study', icon: 'bible', base: 0, per: 100, unit: 'min', presets: [10, 15, 20, 30], intensity: false, maxPerDay: 2, maxUnits: 60 },
+  ],
+  diaries: [
+    { id: 'd_mealprep', name: 'Meal prep once', skill: 'health', actions: ['meal_prep'], target: 1, countBy: 'logs', period: 'week', xp: 4000, gp: 1000 },
+    { id: 'd_nodessert', name: '5 dessert-free days', skill: 'health', actions: ['no_dessert'], target: 5, countBy: 'days', period: 'week', xp: 5000, gp: 1000 },
+    { id: 'd_bible', name: 'Bible study 4 days', skill: 'prayer', actions: ['bible'], target: 4, countBy: 'days', period: 'week', xp: 5000, gp: 1000 },
+  ],
+  streaks: [
+    { id: 's_pray', name: 'Pray every day', actions: ['pray'] },
+  ],
+  quests: [
+    { id: 'q_john', name: 'The Good Word', icon: 'bible', desc: 'Read the Gospel of John, one chapter at a time.', skill: 'prayer', xp: 20000, gp: 4000,
+      steps: Array.from({ length: 21 }, (_, i) => `John ${i + 1}`) },
+  ],
+};
 function defaultData() {
   return {
     schema: SCHEMA,
     settings: { gpPer100Xp: 5, dayStartHour: 3, sound: true },
     skills: [
       { id: 'strength', name: 'Strength', icon: 'arm' },
-      { id: 'tempering', name: 'Tempering', icon: 'ice' },
+      { id: 'tempering', name: 'Discipline', icon: 'shield' },
       { id: 'health', name: 'Health', icon: 'heart' },
       { id: 'lore', name: 'Lore', icon: 'scroll' },
       { id: 'merchanting', name: 'Merchanting', icon: 'bag' },
       ...FELLOWSHIP.skills,
+      ...V4.skills,
     ],
     actions: [
       { id: 'workout', skill: 'strength', name: 'Workout', icon: 'dumbbell', base: 0, per: 120, unit: 'min', presets: [30, 45, 60, 90], intensity: true, maxPerDay: 3, maxUnits: 240 },
@@ -75,22 +105,26 @@ function defaultData() {
       { id: 'website', skill: 'merchanting', name: 'Work on website', icon: 'monitor', base: 0, per: 80, unit: 'min', presets: [15, 30, 60, 120], intensity: false, maxPerDay: 0, maxUnits: 600 },
       { id: 'marketing', skill: 'merchanting', name: 'Marketing work', icon: 'horn', base: 0, per: 80, unit: 'min', presets: [15, 30, 60, 120], intensity: false, maxPerDay: 0, maxUnits: 600 },
       ...FELLOWSHIP.actions,
+      ...V4.actions,
     ],
     diaries: [
-      { id: 'd_workout', name: 'Work out 5 days', skill: 'strength', actions: ['workout'], target: 5, countBy: 'days', period: 'week', xp: 8000, gp: 1000 },
+      { id: 'd_workout', name: 'Work out 5 days', skill: 'strength', actions: ['workout', 'bjj'], target: 5, countBy: 'days', period: 'week', xp: 8000, gp: 1000 },
       { id: 'd_icebath', name: 'Ice bath 6 days', skill: 'tempering', actions: ['icebath'], target: 6, countBy: 'days', period: 'week', xp: 8000, gp: 1000 },
       { id: 'd_prospect', name: 'Reach out to 3 prospects', skill: 'merchanting', actions: ['prospect'], target: 3, countBy: 'units', period: 'week', xp: 6000, gp: 1500 },
       ...FELLOWSHIP.diaries,
+      ...V4.diaries,
     ],
     streaks: [
-      { id: 's_move', name: 'Move every day', actions: ['workout', 'walk'] },
+      { id: 's_move', name: 'Move every day', actions: ['workout', 'bjj', 'desk', 'walk'] },
       ...FELLOWSHIP.streaks,
+      ...V4.streaks,
     ],
     quests: [
       { id: 'q_whiten', name: 'Pearly Whites', icon: 'sparkle_tooth', desc: 'Finish a full teeth whitening course. Edit the steps to match your product.', skill: 'health', xp: 15000, gp: 3000,
         steps: Array.from({ length: 14 }, (_, i) => `Day ${i + 1}`) },
       { id: 'q_client', name: 'Open for Business', icon: 'contract', desc: 'Land your first paying client.', skill: 'merchanting', xp: 50000, gp: 20000,
         steps: ['Decide what you offer and who it is for', 'Get the website live', 'Reach out to your first 10 prospects', 'Get a reply or book a call', 'Land your first client'] },
+      ...V4.quests,
     ],
     shop: [
       { id: 'r_movie', name: 'Movie or show night', icon: 'popcorn', price: 2500 },
@@ -124,6 +158,18 @@ function migrate(d) {
     for (const k of Object.keys(FELLOWSHIP)) {
       for (const it of FELLOWSHIP[k]) if (!d[k].some((x) => x.id === it.id)) d[k].push(structuredClone(it));
     }
+  }
+  // Schema 4: rename Tempering to Discipline, add new content, hook BJJ and desk work into Strength goals.
+  if ((d.schema || 0) < 4) {
+    const t = d.skills.find((x) => x.id === 'tempering');
+    if (t && t.name === 'Tempering') { t.name = 'Discipline'; if (t.icon === 'ice') t.icon = 'shield'; }
+    for (const k of Object.keys(V4)) {
+      for (const it of V4[k]) if (!d[k].some((x) => x.id === it.id)) d[k].push(structuredClone(it));
+    }
+    const wk = d.diaries.find((x) => x.id === 'd_workout');
+    if (wk && !wk.actions.includes('bjj')) wk.actions.push('bjj');
+    const mv = d.streaks.find((x) => x.id === 's_move');
+    if (mv) for (const id of ['bjj', 'desk']) if (!mv.actions.includes(id)) mv.actions.push(id);
   }
   d.schema = SCHEMA;
   return d;
@@ -470,8 +516,33 @@ function viewLog() {
   return h;
 }
 
+function weekXp() {
+  const wk = periodKey(today(), 'week'), last = addDays(wk, -7);
+  const cur = {}, prev = {};
+  for (const e of D.events) {
+    if (!e.skill || !e.xp) continue;
+    const pk = periodKey(e.day, 'week');
+    if (pk === wk) cur[e.skill] = (cur[e.skill] || 0) + e.xp;
+    else if (pk === last) prev[e.skill] = (prev[e.skill] || 0) + e.xp;
+  }
+  return { cur, prev };
+}
+function viewWeek() {
+  const { cur, prev } = weekXp();
+  const sum = (o) => Object.values(o).reduce((t, x) => t + x, 0);
+  let h = `<section class="panel"><h2>${ic('stats')}XP this week<span class="right">Last week</span></h2>`;
+  for (const s of D.skills) {
+    const c = cur[s.id] || 0, p = prev[s.id] || 0;
+    const cls = c === 0 ? 'dim' : c >= p ? 'green' : 'white';
+    h += `<div class="stat-line">${ic(s.icon)}<span class="grow yellow">${esc(s.name)}</span><span class="${cls}">${c ? '+' + fmt(c) : '0'}</span><span class="wk-prev">${fmt(p)}</span></div>`;
+  }
+  h += `<div class="stat-line"><span class="grow yellow">Total</span><span class="white">+${fmt(sum(cur))}</span><span class="wk-prev">${fmt(sum(prev))}</span></div>`;
+  h += `<div class="muted center">Resets every Monday. Green means you're at or ahead of last week.</div></section>`;
+  return h;
+}
+
 function viewSkills() {
-  let h = `<section class="panel"><h2>Skills</h2><div class="grid">`;
+  let h = viewWeek() + `<section class="panel"><h2>Skills</h2><div class="grid">`;
   for (const s of D.skills) {
     const lv = levelFor(skillXp(s.id));
     h += `<button class="tile ${selSkill === s.id ? 'sel' : ''}" data-a="skill" data-id="${esc(s.id)}">${ic(s.icon)}<span class="lv">${lv}<i>/</i>${lv}</span></button>`;

@@ -416,3 +416,10 @@ textarea { min-height: 120px; resize: vertical; }
 .icon-pick button { background: var(--stone-dark); border: 2px solid var(--edge-lo); border-radius: 3px; padding: 6px 0; }
 .icon-pick button.on { outline: 2px solid var(--yellow); }
 .icon-pick .spr { width: 32px; height: 32px; }
+
+/* Weekly XP summary (Skills tab) */
+.stat-line { align-items: center; gap: 8px; }
+.stat-line .grow { flex: 1; }
+.stat-line .spr { width: 22px; height: 22px; flex: none; }
+.stat-line span.wk-prev { width: 64px; text-align: right; color: var(--muted); }
+.stat-line .dim { color: var(--muted); }

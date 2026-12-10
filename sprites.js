@@ -865,6 +865,24 @@ const SPRITES = {
 "................",
 "................"
 ],
+"standing_desk": [
+"................",
+"...kkkkkkkkkk...",
+"...kCccccccck...",
+"...kcccccccck...",
+"...kcccccccck...",
+"...kkkkkkkkkk...",
+"......kGGk......",
+".kkkkkkkkkkkkkk.",
+".kBBBBBBBBBBBBk.",
+".kkkkkkkkkkkkkk.",
+"...kGk....kGk...",
+"...kGk....kGk...",
+"...kGk....kGk...",
+"...kGk....kGk...",
+".kkkkkk..kkkkkk.",
+"................"
+],
 "mat": [
 "................",
 "................",

@@ -1,6 +1,6 @@
 // Offline support. Network first so updates show up on the next open,
 // falling back to the saved copy when there is no signal.
-const CACHE = 'osrs-life-v8';
+const CACHE = 'osrs-life-v9';
 const ASSETS = [
   './', './index.html', './style.css', './app.js', './sprites.js', './manifest.webmanifest',
   './fonts/jersey10.woff2', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/avatar.svg',

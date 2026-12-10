@@ -8,7 +8,7 @@
    ========================================================= */
 
 const KEY = 'osrslife.v1';
-const SCHEMA = 4;
+const SCHEMA = 5;
 const MAX_LEVEL = 99;
 
 const INTENSITY = {
@@ -79,6 +79,15 @@ const V4 = {
       steps: Array.from({ length: 21 }, (_, i) => `John ${i + 1}`) },
   ],
 };
+// Schema 5: standing desk habit and its weekly chest.
+const V5 = {
+  actions: [
+    { id: 'standing', skill: 'health', name: 'Standing desk (4+ hrs)', icon: 'standing_desk', base: 800, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 1, maxUnits: 0 },
+  ],
+  diaries: [
+    { id: 'd_standing', name: 'Stand 4 workdays', skill: 'health', actions: ['standing'], target: 4, countBy: 'days', period: 'week', xp: 5000, gp: 1000 },
+  ],
+};
 function defaultData() {
   return {
     schema: SCHEMA,
@@ -106,6 +115,7 @@ function defaultData() {
       { id: 'marketing', skill: 'merchanting', name: 'Marketing work', icon: 'horn', base: 0, per: 80, unit: 'min', presets: [15, 30, 60, 120], intensity: false, maxPerDay: 0, maxUnits: 600 },
       ...FELLOWSHIP.actions,
       ...V4.actions,
+      ...V5.actions,
     ],
     diaries: [
       { id: 'd_workout', name: 'Work out 5 days', skill: 'strength', actions: ['workout', 'bjj'], target: 5, countBy: 'days', period: 'week', xp: 8000, gp: 1000 },
@@ -113,6 +123,7 @@ function defaultData() {
       { id: 'd_prospect', name: 'Reach out to 3 prospects', skill: 'merchanting', actions: ['prospect'], target: 3, countBy: 'units', period: 'week', xp: 6000, gp: 1500 },
       ...FELLOWSHIP.diaries,
       ...V4.diaries,
+      ...V5.diaries,
     ],
     streaks: [
       { id: 's_move', name: 'Move every day', actions: ['workout', 'bjj', 'desk', 'walk'] },
@@ -170,6 +181,12 @@ function migrate(d) {
     if (wk && !wk.actions.includes('bjj')) wk.actions.push('bjj');
     const mv = d.streaks.find((x) => x.id === 's_move');
     if (mv) for (const id of ['bjj', 'desk']) if (!mv.actions.includes(id)) mv.actions.push(id);
+  }
+  // Schema 5: standing desk habit and chest.
+  if ((d.schema || 0) < 5) {
+    for (const k of Object.keys(V5)) {
+      for (const it of V5[k]) if (!d[k].some((x) => x.id === it.id)) d[k].push(structuredClone(it));
+    }
   }
   d.schema = SCHEMA;
   return d;

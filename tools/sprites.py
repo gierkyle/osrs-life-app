@@ -805,6 +805,24 @@ S['kettlebell'] = [
  "....kkkkkkkk....",
  _, _,
 ]
+S['standing_desk'] = [
+ "................",
+ "...kkkkkkkkkk...",
+ "...kCccccccck...",
+ "...kcccccccck...",
+ "...kcccccccck...",
+ "...kkkkkkkkkk...",
+ "......kGGk......",
+ ".kkkkkkkkkkkkkk.",
+ ".kBBBBBBBBBBBBk.",
+ ".kkkkkkkkkkkkkk.",
+ "...kGk....kGk...",
+ "...kGk....kGk...",
+ "...kGk....kGk...",
+ "...kGk....kGk...",
+ ".kkkkkk..kkkkkk.",
+ "................",
+]
 S['mat'] = [
  _, _, _, _,
  "...kkkk.........",

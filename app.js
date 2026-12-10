@@ -8,7 +8,7 @@
    ========================================================= */
 
 const KEY = 'osrslife.v1';
-const SCHEMA = 5;
+const SCHEMA = 6;
 const MAX_LEVEL = 99;
 
 const INTENSITY = {
@@ -58,7 +58,7 @@ const V4 = {
     { id: 'desk', skill: 'strength', name: 'Desk workout', icon: 'kettlebell', base: 0, per: 100, unit: 'min', presets: [10, 15, 20], intensity: false, maxPerDay: 2, maxUnits: 40 },
     { id: 'stretch', skill: 'strength', name: 'Stretch', icon: 'mat', base: 0, per: 50, unit: 'min', presets: [5, 10, 15, 20], intensity: false, maxPerDay: 3, maxUnits: 30 },
     { id: 'screen', skill: 'tempering', name: 'Screen time under 2 hours', icon: 'phone', base: 1200, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 1, maxUnits: 0 },
-    { id: 'greens', skill: 'health', name: 'Greens powder', icon: 'greens', base: 600, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 1, maxUnits: 0 },
+    { id: 'greens', skill: 'health', name: 'Greens powder', icon: 'greens', base: 500, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 1, maxUnits: 0 },
     { id: 'protein', skill: 'health', name: 'Hit 200g protein', icon: 'drumstick', base: 1200, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 1, maxUnits: 0 },
     { id: 'no_dessert', skill: 'health', name: 'Dessert-free day', icon: 'cake', base: 1000, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 1, maxUnits: 0 },
     { id: 'meal_prep', skill: 'health', name: 'Meal prep for the week', icon: 'mealbox', base: 2500, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 1, maxUnits: 0 },
@@ -88,6 +88,14 @@ const V5 = {
     { id: 'd_standing', name: 'Stand 4 workdays', skill: 'health', actions: ['standing'], target: 4, countBy: 'days', period: 'week', xp: 5000, gp: 1000 },
   ],
 };
+// Schema 6: XP rebalance (cheaper quick Health habits, richer reading) and a reading chest.
+const V6 = {
+  diaries: [
+    { id: 'd_read', name: 'Read 5 days', skill: 'lore', actions: ['read'], target: 5, countBy: 'days', period: 'week', xp: 6000, gp: 1000 },
+  ],
+  // [action id, field, old default, new value]. Only changed if still at the old default, so in-app edits stick.
+  retune: [['brush_am', 'base', 600, 300], ['brush_pm', 'base', 600, 300], ['floss', 'base', 800, 300], ['greens', 'base', 600, 500], ['read', 'per', 200, 250]],
+};
 function defaultData() {
   return {
     schema: SCHEMA,
@@ -105,11 +113,11 @@ function defaultData() {
       { id: 'workout', skill: 'strength', name: 'Workout', icon: 'dumbbell', base: 0, per: 120, unit: 'min', presets: [30, 45, 60, 90], intensity: true, maxPerDay: 3, maxUnits: 240 },
       { id: 'walk', skill: 'strength', name: 'Walk or light activity', icon: 'boot', base: 0, per: 50, unit: 'min', presets: [15, 30, 45, 60], intensity: false, maxPerDay: 3, maxUnits: 180 },
       { id: 'icebath', skill: 'tempering', name: 'Ice bath', icon: 'tub', base: 4000, per: 1000, unit: 'min', presets: [2, 3, 5, 8], intensity: false, maxPerDay: 1, maxUnits: 10 },
-      { id: 'brush_am', skill: 'health', name: 'Brush teeth (AM)', icon: 'brush', base: 600, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 1, maxUnits: 0 },
-      { id: 'brush_pm', skill: 'health', name: 'Brush teeth (PM)', icon: 'brush', base: 600, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 1, maxUnits: 0 },
-      { id: 'floss', skill: 'health', name: 'Floss', icon: 'tooth', base: 800, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 1, maxUnits: 0 },
+      { id: 'brush_am', skill: 'health', name: 'Brush teeth (AM)', icon: 'brush', base: 300, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 1, maxUnits: 0 },
+      { id: 'brush_pm', skill: 'health', name: 'Brush teeth (PM)', icon: 'brush', base: 300, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 1, maxUnits: 0 },
+      { id: 'floss', skill: 'health', name: 'Floss', icon: 'tooth', base: 300, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 1, maxUnits: 0 },
       { id: 'water', skill: 'health', name: 'Drink 1 gallon of water', icon: 'bottle', base: 1200, per: 0, unit: '', presets: [], intensity: false, maxPerDay: 1, maxUnits: 0 },
-      { id: 'read', skill: 'lore', name: 'Read', icon: 'book_open', base: 0, per: 200, unit: 'pages', presets: [10, 20, 30, 50], intensity: false, maxPerDay: 5, maxUnits: 150 },
+      { id: 'read', skill: 'lore', name: 'Read', icon: 'book_open', base: 0, per: 250, unit: 'pages', presets: [10, 20, 30, 50], intensity: false, maxPerDay: 5, maxUnits: 150 },
       { id: 'prospect', skill: 'merchanting', name: 'Reach out to prospects', icon: 'letter', base: 0, per: 2500, unit: 'prospects', presets: [1, 2, 3, 5], intensity: false, maxPerDay: 0, maxUnits: 20 },
       { id: 'website', skill: 'merchanting', name: 'Work on website', icon: 'monitor', base: 0, per: 80, unit: 'min', presets: [15, 30, 60, 120], intensity: false, maxPerDay: 0, maxUnits: 600 },
       { id: 'marketing', skill: 'merchanting', name: 'Marketing work', icon: 'horn', base: 0, per: 80, unit: 'min', presets: [15, 30, 60, 120], intensity: false, maxPerDay: 0, maxUnits: 600 },
@@ -124,6 +132,7 @@ function defaultData() {
       ...FELLOWSHIP.diaries,
       ...V4.diaries,
       ...V5.diaries,
+      ...V6.diaries,
     ],
     streaks: [
       { id: 's_move', name: 'Move every day', actions: ['workout', 'bjj', 'desk', 'walk'] },
@@ -186,6 +195,14 @@ function migrate(d) {
   if ((d.schema || 0) < 5) {
     for (const k of Object.keys(V5)) {
       for (const it of V5[k]) if (!d[k].some((x) => x.id === it.id)) d[k].push(structuredClone(it));
+    }
+  }
+  // Schema 6: rebalance XP and add the reading chest.
+  if ((d.schema || 0) < 6) {
+    for (const it of V6.diaries) if (!d.diaries.some((x) => x.id === it.id)) d.diaries.push(structuredClone(it));
+    for (const [id, f, was, now] of V6.retune) {
+      const a = d.actions.find((x) => x.id === id);
+      if (a && Number(a[f]) === was) a[f] = now;
     }
   }
   d.schema = SCHEMA;
